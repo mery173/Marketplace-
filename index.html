@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniMarket - Marketplace de Trabajos Universitarios</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-purple-600 text-white rounded flex items-center justify-center font-bold">U</div>
+                <h1 class="text-2xl font-bold text-gray-900">UniMarket</h1>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-6">
+                <a href="#" onclick="app.showPage('home')" class="nav-link">Inicio</a>
+                <a href="#" onclick="app.showPage('browse')" class="nav-link">Explorar</a>
+                <a href="#" onclick="app.showPage('sell')" class="nav-link">Vender</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button onclick="app.openCart()" class="relative cart-btn">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <span id="cartCount" class="cart-badge">0</span>
+                </button>
+                <!-- Updated auth button positioning and added logout button to navbar -->
+                <button id="authBtn" onclick="app.openAuth('login')" class="auth-btn">Iniciar Sesión</button>
+                <button id="logoutBtn" class="auth-btn" style="background: #ef4444; border-color: #ef4444; display: none;" onclick="cerrarSesion()">Cerrar Sesión</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div id="home" class="page-content">
+        <section class="hero">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <h2 class="text-5xl font-bold mb-6 text-white">Compra y Vende Trabajos Universitarios</h2>
+                <p class="text-xl mb-8 text-purple-100">La plataforma confiable para estudiantes que buscan trabajos de calidad</p>
+                <div class="flex justify-center gap-4">
+                    <button onclick="app.showPage('browse')" class="btn btn-primary">Explorar Trabajos</button>
+                    <button onclick="app.showPage('sell')" class="btn btn-secondary">Publicar Trabajo</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 py-16">
+            <h3 class="text-3xl font-bold mb-12 text-center">Trabajos Destacados</h3>
+            <div id="featuredWorks" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <section class="stats-section">
+            <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div>
+                    <h4 class="text-4xl font-bold text-purple-600 mb-2">2,500+</h4>
+                    <p class="text-gray-600">Trabajos Disponibles</p>
+                </div>
+                <div>
+                    <h4 class="text-4xl font-bold text-purple-600 mb-2">15,000+</h4>
+                    <p class="text-gray-600">Estudiantes Activos</p>
+                </div>
+                <div>
+                    <h4 class="text-4xl font-bold text-purple-600 mb-2">4.9/5</h4>
+                    <p class="text-gray-600">Calificación Promedio</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- BROWSE PAGE -->
+    <div id="browse" class="page-content hidden">
+        <div class="max-w-7xl mx-auto px-4 py-12">
+            <h2 class="text-3xl font-bold mb-8">Explorar Trabajos</h2>
+            
+            <div class="filters-container">
+                <select id="filterCategory" class="input-field">
+                    <option value="">Todas las categorías</option>
+                    <option value="Ensayos">Ensayos</option>
+                    <option value="Tareas">Tareas</option>
+                    <option value="Proyectos">Proyectos</option>
+                    <option value="Investigaciones">Investigaciones</option>
+                </select>
+                <input type="number" id="filterPrice" placeholder="Precio máximo" class="input-field">
+                <input type="text" id="searchInput" placeholder="Buscar trabajos..." class="input-field">
+                <button onclick="app.market.resetFilters()" class="btn btn-outline">Limpiar</button>
+            </div>
+
+            <div id="worksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </div>
+
+    <!-- SELL PAGE -->
+    <div id="sell" class="page-content hidden">
+        <div class="max-w-3xl mx-auto px-4 py-12">
+            <h2 class="text-3xl font-bold mb-8">Publica tu Trabajo</h2>
+            
+            <div class="bg-white rounded-lg p-8 shadow-sm">
+                <form id="sellForm">
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold mb-2">Título del Trabajo</label>
+                        <input type="text" placeholder="Ej: Ensayo sobre Economía Digital" class="input-field" required>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Categoría</label>
+                            <select class="input-field" required>
+                                <option value="">Seleccionar categoría</option>
+                                <option value="Ensayos">Ensayos</option>
+                                <option value="Tareas">Tareas</option>
+                                <option value="Proyectos">Proyectos</option>
+                                <option value="Investigaciones">Investigaciones</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">Precio ($)</label>
+                            <input type="number" placeholder="50" class="input-field" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold mb-2">Descripción</label>
+                        <textarea placeholder="Describe tu trabajo en detalle..." rows="5" class="input-field" required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-full">Publicar Trabajo</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART PAGE -->
+    <div id="cart" class="page-content hidden">
+        <div class="max-w-4xl mx-auto px-4 py-12">
+            <h2 class="text-3xl font-bold mb-8">Tu Carrito</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <div id="cartItems"></div>
+                </div>
+
+                <div class="card p-6 h-fit">
+                    <h3 class="text-xl font-bold mb-4">Resumen de Compra</h3>
+                    <div class="space-y-3 mb-6 border-b pb-6">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Subtotal</span>
+                            <span id="subtotal" class="font-semibold">$0.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Impuesto (10%)</span>
+                            <span id="tax" class="font-semibold">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-lg font-bold text-purple-600 pt-3">
+                            <span>Total</span>
+                            <span id="total">$0.00</span>
+                        </div>
+                    </div>
+                    <button onclick="app.cart.checkout()" class="btn btn-primary w-full mb-3">Proceder al Pago</button>
+                    <button onclick="app.showPage('browse')" class="btn btn-outline w-full">Seguir Comprando</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL -->
+<div id="authModal" class="modal">
+    <div class="modal-content">
+        <button onclick="app.closeAuth()" class="close-btn">&times;</button>
+        <div id="authTabs" class="auth-tabs mb-6">
+            <button class="auth-tab active" data-tab="login">Iniciar Sesión</button>
+            <button class="auth-tab" data-tab="signup">Registrarse</button>
+        </div>
+
+        <form id="authForm" novalidate>
+            <div id="loginForm" class="auth-form">
+                <input id="emailLogin" type="email" placeholder="Email" class="input-field">
+                <input id="passwordLogin" type="password" placeholder="Contraseña" class="input-field">
+                <button type="submit" class="btn btn-primary w-full">Ingresar</button>
+            </div>
+
+            <div id="signupForm" class="auth-form hidden">
+                <input id="emailRegistro" type="email" placeholder="Email" class="input-field">
+                <input id="passwordRegistro" type="password" placeholder="Contraseña" class="input-field">
+                <input id="confirmRegistro" type="password" placeholder="Confirmar Contraseña" class="input-field">
+                <button type="submit" class="btn btn-primary w-full">Registrarse</button>
+            </div>
+        </form>
+
+        </div>
+    </div>
+
+    <!-- WORK DETAIL MODAL -->
+    <div id="workDetailModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <button onclick="app.closeWorkDetail()" class="close-btn">&times;</button>
+            <div id="workDetailContent"></div>
+        </div>
+    </div>
+
+<!-- Firebase v8 (compatible con tu código) -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+<script src="script.js"></script>
+
+</body>
+</html>
